@@ -1,30 +1,40 @@
 ## Bestway Smart Spa (Custom Component)
 
-## Development fork: Hydrojet Pro local LAN support
+## Hydrojet Pro local LAN backend — experimental prerelease
 
-This fork adds an **experimental local-network backend** for Bestway Hydrojet Pro controllers using the Gizwits GAgent protocol. It keeps the original Bestway Connect cloud and legacy visitor-ID paths and prefers LAN control when the account entry contains the device MAC and the spa is reachable locally.
+This fork preserves the existing Bestway Connect account and legacy visitor-ID/cloud paths, and adds a local Gizwits GAgent backend for the **Bestway Hydrojet Pro**. When the spa is reachable on the same LAN, the integration prefers local control; if local discovery or the first status read fails during setup, it falls back to the existing cloud account backend.
 
-- UDP discovery: port `12414`; TCP control/status: port `12416`.
+- UDP discovery: port `12414`; TCP status/control: port `12416`.
 - Hydrojet Pro packet-version-4 status decoding.
-- Local commands require a matching controller ACK and a status read-back.
-- The exact confirmed status snapshot is published to Home Assistant, avoiding an immediate second poll that could briefly restore an older shadow state.
-- Temperature controls use whole-degree steps locally. The cloud path retains the original 0.5-degree setting.
-- The Climate entity uses Home Assistant's current native temperature API properties.
+- Local writes require a matching controller acknowledgement and a status read-back.
+- The exact status snapshot that confirmed a command is published to Home Assistant, avoiding an immediate stale poll.
+- Local target temperature uses whole-degree increments; the cloud path retains its existing 0.5-degree setting.
+- The Climate entity uses Home Assistant's native temperature API.
 
-The owner has confirmed that the physical spa controls work. The remaining reported issue was a brief visual ON → OFF → ON switch flicker in Home Assistant. The snapshot-synchronisation correction is deployed and awaits confirmation on the UI. Compatibility has been observed on one Hydrojet Pro controller only; this is not a general Bestway LAN implementation.
+### Install the prerelease
 
-See [the project recap](docs/PROJECT_RECAP.md), [Hydrojet Pro LAN support](docs/HYDROJET_PRO_LAN.md), [protocol notes](docs/PROTOCOL.md), and the [hardware validation checklist](docs/TEST_PLAN.md).
+`v1.6.0-beta.4` is published as a public prerelease:
+
+- **Home Assistant Marketplace:** open **Settings → Marketplace → Add from link**, enter `https://github.com/Estcool9/New_bestway_spa`, and enable prereleases when that option is shown.
+- **Manual ZIP:** download [New_bestway_spa.zip](https://github.com/Estcool9/New_bestway_spa/releases/download/v1.6.0-beta.4/New_bestway_spa.zip) from the [v1.6.0-beta.4 release](https://github.com/Estcool9/New_bestway_spa/releases/tag/v1.6.0-beta.4). Back up the current integration folder before replacing `custom_components/new_bestway_spa`, then restart Home Assistant.
+
+Do not install two copies of the `new_bestway_spa` domain at the same time. If you already use the upstream integration, back it up and replace/update that integration rather than adding a second parallel copy.
+
+### Compatibility and testing status
+
+This LAN backend has been validated on **one** Hydrojet Pro controller (Wi-Fi firmware `04X3000B`, MCU `D3071011`, TRD `P3A30005`). It is not a general Bestway LAN implementation, and other controller revisions or spa models are unverified. The physical commands have been tested successfully. The Home Assistant ON → OFF → ON visual flicker fix is deployed, but the final UI confirmation is still pending.
+
+See [the project recap](docs/PROJECT_RECAP.md), [Hydrojet Pro LAN setup](docs/HYDROJET_PRO_LAN.md), [protocol notes](docs/PROTOCOL.md), and the [hardware validation checklist](docs/TEST_PLAN.md).
 
 > Privacy: never attach account passwords, access tokens, device MAC addresses, or private IP addresses to public issues. Redact them from logs before sharing.
 
-## Installation
+### Original upstream repository
 
-The Hydrojet Pro LAN backend is currently on the feature branch `feat/hydrojet-pro-local-gizwits` (version `1.6.0-beta.3`). It is not yet merged into the fork's default branch or published as a Marketplace release. To test this preview, download the [development branch ZIP](https://github.com/Estcool9/New_bestway_spa/archive/refs/heads/feat/hydrojet-pro-local-gizwits.zip), then copy `custom_components/new_bestway_spa` into Home Assistant's `custom_components` folder and restart Home Assistant. Keep a backup of your existing component first.
+The existing upstream HACS redirect below intentionally points to the original `M1R4G376/New_bestway_spa` repository, not this fork.
 
-The original upstream repository installation remains available here:
+[![Original upstream HACS repository](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=M1R4G376&repository=New_bestway_spa)
 
-[![HACS Installation](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=M1R4G376&repository=New_bestway_spa)
-
+---
 ## Setup – Bestway Connect account (recommended)
 
 The Bestway Connect app now lets you create a user account (email + password). The integration can log in with it directly: no proxy, no certificate, no second phone.

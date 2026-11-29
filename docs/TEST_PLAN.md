@@ -33,7 +33,8 @@ Do not batch all actuators together. Stop a test if the spa reports a fault or b
 - [x] No-op write, command ACK and read-back check for power, heater, filter, bubbles, hydrojet and target temperature.
 - [x] Owner tested the controls on the spa and reports that the physical functions work.
 - [x] State-sync fix deployed: a confirmed write now publishes the exact read-back snapshot without immediately polling again.
+- [x] Home Assistant live attributes verified: Climate `target_temp_step = 1`, Number `step = 1`.
+- [x] Climate deprecation warnings checked and absent after the native API migration.
 - [ ] Owner confirmation that the ON → OFF → ON visual flicker is gone after the state-sync deployment.
-- [ ] Owner confirmation that the thermostat UI now moves in 1 °C increments.
-- [ ] Confirm Climate deprecation warnings are gone from the Home Assistant log.
+- [ ] Owner confirmation that the thermostat card visually moves in 1 °C increments.
 - [ ] Compatibility check against a second Hydrojet Pro controller/firmware revision.

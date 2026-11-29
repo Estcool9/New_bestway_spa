@@ -2,9 +2,18 @@
 
 ## Scope
 
-The fork retains the existing integration domain (`new_bestway_spa`) and existing entities. It adds a local Gizwits GAgent client for Hydrojet Pro. The account-based config flow still supplies the spa's MAC address; the local backend uses that MAC to discover the spa and does not send account credentials to the local controller.
+The fork retains the existing integration domain (`new_bestway_spa`), account-based Bestway Connect login, legacy visitor-ID configuration, and cloud backend. It adds a local Gizwits GAgent client for Hydrojet Pro. The account flow provides the spa's MAC address; the local backend uses that value for LAN discovery and does not send account credentials to the local controller.
 
-The local backend is selected first for account-based entries when a MAC is present and a LAN status request succeeds. If local discovery or login fails during setup, the existing Bestway cloud account backend is used as a fallback. Once the local backend is selected, polling and writes use the LAN protocol.
+The local backend is selected first for account-based entries when a MAC is present and an initial LAN status request succeeds. If local discovery or login fails during setup, the existing Bestway cloud account backend is used as a fallback. Once the local backend is selected, polling and writes use the LAN protocol.
+
+## Install the prerelease
+
+The fork's default branch contains this implementation and prerelease `v1.6.0-beta.4` is published.
+
+- **Marketplace:** open **Settings → Marketplace → Add from link**, enter `https://github.com/Estcool9/New_bestway_spa`, and enable prereleases when the option is available.
+- **Manual installation:** download [New_bestway_spa.zip](https://github.com/Estcool9/New_bestway_spa/releases/download/v1.6.0-beta.4/New_bestway_spa.zip), back up the existing integration directory, replace `custom_components/new_bestway_spa`, and restart Home Assistant.
+
+Do not leave a second copy of the `new_bestway_spa` integration installed alongside the fork. Existing upstream installations should be backed up and replaced, not duplicated.
 
 ## Compatibility proven so far
 
@@ -21,12 +30,12 @@ The local backend is selected first for account-based entries when a MAC is pres
 
 This table describes one tested controller, not a guarantee for every Hydrojet Pro hardware revision or related Bestway model.
 
-## Setup
+## Network setup
 
 1. Keep the spa paired to the Bestway Connect account used by the existing integration.
-2. The experimental backend is currently on `feat/hydrojet-pro-local-gizwits`, not yet merged into the fork's default branch or published as a Marketplace release. For manual testing, back up the installed integration and copy `custom_components/new_bestway_spa` from that branch into Home Assistant's `custom_components` directory.
-3. Make sure Home Assistant and the spa are on the same reachable LAN/VLAN and that UDP `12414` broadcast and TCP `12416` traffic are not blocked.
-4. Restart Home Assistant and check the integration logs. When local selection succeeds, the connection-type sensor reports `LAN (Gizwits)`.
+2. Make sure Home Assistant and the spa are on the same reachable LAN/VLAN.
+3. Ensure UDP broadcast traffic on port `12414` and TCP traffic on port `12416` are not blocked between Home Assistant and the spa.
+4. After restarting Home Assistant, check the integration connection-type sensor. When local selection succeeds, it reports `LAN (Gizwits)`.
 
 No local IP address or device MAC should be hard-coded in this repository. The backend discovers the controller from the MAC stored in the user's config entry.
 
@@ -50,7 +59,7 @@ A local command is considered confirmed only when it receives the matching comma
 
 When a command is confirmed, the exact full status snapshot that confirmed it is sent to the Home Assistant coordinator. The entity does not immediately issue another status request, which could briefly return an older shadow value. This is intended to remove the visual ON → OFF → ON flicker without optimistically forcing a state that the controller has not confirmed.
 
-The owner reports that physical commands operate correctly. The UI result after this fix still needs confirmation on the dashboard.
+The owner reports that physical commands operate correctly. The final UI result after this fix still needs confirmation on the dashboard.
 
 ## Climate API
 
